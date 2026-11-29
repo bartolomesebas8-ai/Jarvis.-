@@ -19,7 +19,8 @@ object JarvisCore {
         context: Context,
         message: String,
         recentConversation: String = "",
-        webPages: List<JarvisResearchPage> = emptyList()
+        webPages: List<JarvisResearchPage> = emptyList(),
+        memoryContext: String = ""
     ): String {
         val query = message.trim()
         if (query.isBlank()) return "Te escucho. Escribe qué necesitas y lo revisamos."
@@ -51,6 +52,27 @@ object JarvisCore {
         val profileAnswer = runCatching { KnowledgeLibrary.answerQuestion(context, query) }.getOrNull()
         if (!profileAnswer.isNullOrBlank()) {
             return "Encontré esto en la información guardada en JARVIS: $profileAnswer"
+        }
+
+        val queryTerms = normalized.split(" ").filter { it.length >= 3 }.toSet()
+        if (queryTerms.isNotEmpty() && memoryContext.isNotBlank()) {
+            val memoryMatches = memoryContext.lineSequence()
+                .filter { it.isNotBlank() }
+                .map { line ->
+                    val lineTerms = line.lowercase(Locale.ROOT)
+                        .replace(Regex("[^\\p{L}\\p{N} ]"), " ")
+                        .split(Regex("\\s+"))
+                        .filter { it.length >= 3 }
+                        .toSet()
+                    line to queryTerms.intersect(lineTerms).size
+                }
+                .filter { it.second >= 2 }
+                .sortedByDescending { it.second }
+                .take(3)
+            if (memoryMatches.isNotEmpty()) {
+                return "Encontré recuerdos relacionados en la memoria local:\\n\\n" +
+                    memoryMatches.joinToString("\\n") { "• " + it.first.trim() }
+            }
         }
 
         if (webPages.isNotEmpty()) {

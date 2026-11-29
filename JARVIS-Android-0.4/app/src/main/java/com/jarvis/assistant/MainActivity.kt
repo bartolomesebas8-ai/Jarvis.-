@@ -730,7 +730,7 @@ fun Jarvis() {
                         append("MENSAJE ACTUAL DEL USUARIO:\\n").append(msg)
                     }
     
-                        val rawAnswer = JarvisCore.respond(context, msg, recentContext, webPages)
+                        val rawAnswer = JarvisCore.respond(context, msg, recentContext, webPages, memoryContext)
                         val sourceList = if (webPages.isEmpty()) "" else "\\n\\nFuentes consultadas:\\n" + webPages.joinToString("\\n") { "• ${it.title}: ${it.url}" }
                         val memoryMatch = Regex("\\[JARVIS_MEMORY:\\s*(.{3,240}?)\\s*\\]", RegexOption.IGNORE_CASE).find(rawAnswer)
                         val answer = rawAnswer.replace(Regex("\\s*\\[JARVIS_MEMORY:\\s*.{3,240}?\\s*\\]", RegexOption.IGNORE_CASE), "").trim()
