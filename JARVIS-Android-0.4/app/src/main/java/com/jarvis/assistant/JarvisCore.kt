@@ -13,7 +13,7 @@ import java.util.Locale
  * any external model. Free-form generation is a later milestone.
  */
 object JarvisCore {
-    const val VERSION = "0.1"
+    const val VERSION = "0.2"
 
     fun respond(
         context: Context,
@@ -30,13 +30,13 @@ object JarvisCore {
             .trim()
 
         if (Regex("^(hola|holaa+|buenos dias|buenas tardes|buenas noches|hey|que tal)( jarvis)?$").matches(normalized)) {
-            return "Hola. Soy JARVIS. Mi núcleo propio está activo y puedo consultar la memoria, los documentos y los conocimientos guardados. ¿Qué hacemos?"
+            return "Hola. Soy JARVIS. Mi núcleo local de reglas y búsqueda está activo. La conversación generativa todavía no está conectada. ¿Qué hacemos?"
         }
         if (normalized.contains("como te llamas") || normalized == "quien eres") {
-            return "Soy JARVIS, el asistente de este dispositivo. Estoy funcionando con mi núcleo propio de conversación, memoria y recuperación de información."
+            return "Soy JARVIS, el asistente de este dispositivo. Tengo un núcleo local de reglas y recuperación de información; todavía no cuento con un modelo generativo para conversar libremente."
         }
         if (normalized.contains("que puedes hacer") || normalized.contains("tus funciones") || normalized == "ayuda") {
-            return "Puedo consultar la Biblioteca y los conocimientos guardados, buscar información en fuentes web disponibles, conservar aprendizajes y ayudarte con las herramientas integradas. La generación libre de respuestas todavía está en desarrollo."
+            return "Puedo consultar la Biblioteca y los conocimientos guardados, buscar información en fuentes web disponibles, conservar aprendizajes y ayudarte con las herramientas integradas. No tengo todavía un modelo generativo conectado."
         }
         if (normalized.contains("que hora es") || normalized.contains("fecha de hoy") || normalized.contains("que dia es")) {
             val now = LocalDateTime.now()
@@ -77,7 +77,7 @@ object JarvisCore {
 
         val continuity = recentConversation.lineSequence().filter { it.isNotBlank() }.toList().takeLast(2).joinToString(" ")
         return buildString {
-            append("Todavía no tengo una respuesta fiable para eso. Mi núcleo propio ya puede reconocer consultas, recuperar memoria y documentos, y organizar investigaciones, pero aún no tiene un modelo generativo que permita conversar libremente sobre cualquier tema.")
+            append("Todavía no tengo una respuesta fiable para eso. Mi núcleo actual reconoce algunas consultas y recupera información guardada, pero no es un modelo generativo y no puede conversar libremente sobre cualquier tema.")
             if (continuity.isNotBlank()) append("\n\nTengo presente el contexto reciente: ").append(continuity.take(240))
             append("\n\nPuedes pedirme que busque el tema en Internet o guardar información para consultarla después.")
         }
