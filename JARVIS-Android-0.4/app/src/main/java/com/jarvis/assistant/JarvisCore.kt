@@ -69,7 +69,7 @@ object JarvisCore {
                 .filter { it.second >= 2 }
                 .sortedByDescending { it.second }
                 .take(3)
-            if (memoryMatches.isNotEmpty()) {
+            if (memoryMatches.any()) {
                 return "Encontré recuerdos relacionados en la memoria local:\n\n" +
                     memoryMatches.joinToString("\n") { "• " + it.first.trim() }
             }
