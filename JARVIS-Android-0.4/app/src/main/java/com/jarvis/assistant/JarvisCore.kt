@@ -70,8 +70,8 @@ object JarvisCore {
                 .sortedByDescending { it.second }
                 .take(3)
             if (memoryMatches.isNotEmpty()) {
-                return "Encontré recuerdos relacionados en la memoria local:\\n\\n" +
-                    memoryMatches.joinToString("\\n") { "• " + it.first.trim() }
+                return "Encontré recuerdos relacionados en la memoria local:\n\n" +
+                    memoryMatches.joinToString("\n") { "• " + it.first.trim() }
             }
         }
 
