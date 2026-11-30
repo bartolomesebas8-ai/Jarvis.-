@@ -78,6 +78,9 @@ class JarvisLocalCoreTest {
         assertEquals(JarvisIntent.CALCULATION, JarvisLocalIntentEngine.classify("¿Cuánto es 12 más 5?"))
         assertEquals("El resultado es 17.", JarvisLocalReasoningEngine.calculate("¿Cuánto es 12 más 5?"))
         assertEquals("El resultado es 14.", JarvisLocalReasoningEngine.calculate("(8 - 1) por 2"))
+        assertEquals("El resultado es 30.", JarvisLocalReasoningEngine.calculate("¿Cuánto es 20% de 150?"))
+        assertEquals("El resultado es 12.5.", JarvisLocalReasoningEngine.calculate("Calcula 12,5% de 100"))
+        assertTrue(JarvisLocalReasoningEngine.looksLikeCalculation("20% de 150"))
     }
 
     @Test

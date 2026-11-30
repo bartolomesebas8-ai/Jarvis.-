@@ -35,6 +35,9 @@ object JarvisLocalReasoningEngine {
             .replace("¿", "").replace("?", "").replace("¡", "").trim()
         val prefixes = listOf("cuanto es ", "cuanto da ", "calcula ", "resuelve ", "resultado de ", "cuanto seria ")
         prefixes.forEach { prefix -> if (value.startsWith(prefix)) value = value.removePrefix(prefix) }
+        value = Regex("(\\d+(?:[.,]\\d+)?)\\s*%\\s*de\\s*").replace(value) { match ->
+            "(${match.groupValues[1].replace(',', '.')}/100)*"
+        }
         value = value.replace(Regex("\\bmas\\b"), "+")
             .replace(Regex("\\bmenos\\b"), "-")
             .replace(Regex("\\bpor\\b"), "*")

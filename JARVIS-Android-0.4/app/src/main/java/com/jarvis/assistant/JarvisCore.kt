@@ -13,7 +13,7 @@ import java.util.Locale
  * any external model. Free-form generation is a later milestone.
  */
 object JarvisCore {
-    const val VERSION = "1.2"
+    const val VERSION = "1.6"
 
     /**
      * Normaliza escritura informal frecuente antes de detectar intenciones y buscar
