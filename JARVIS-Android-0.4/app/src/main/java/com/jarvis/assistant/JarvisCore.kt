@@ -13,7 +13,7 @@ import java.util.Locale
  * any external model. Free-form generation is a later milestone.
  */
 object JarvisCore {
-    const val VERSION = "0.6"
+    const val VERSION = "0.7"
 
     /**
      * Normaliza escritura informal frecuente antes de detectar intenciones y buscar
@@ -32,6 +32,7 @@ object JarvisCore {
         if (query.isBlank()) return "Te escucho. Escribe qué necesitas y lo revisamos."
 
         val normalized = normalizeForIntent(query)
+        val intent = JarvisLocalIntentEngine.classify(normalized)
 
         if (Regex("^(hola|holaa+|buenos dias|buenas tardes|buenas noches|hey|que tal)( jarvis)?$").matches(normalized)) {
             return "Hola. Soy JARVIS. Mi núcleo local de reglas y búsqueda está activo. La conversación generativa todavía no está conectada. ¿Qué hacemos?"
@@ -50,6 +51,11 @@ object JarvisCore {
         }
         if (normalized in setOf("gracias", "muchas gracias", "ok gracias", "vale gracias")) {
             return "De nada. Seguiré organizando y recuperando la información que guardemos en JARVIS."
+        }
+
+        if (intent == JarvisIntent.CALCULATION) {
+            return JarvisLocalReasoningEngine.calculate(normalized)
+                ?: "Puedo resolver operaciones aritméticas básicas. Revisa que la expresión esté escrita con números y operadores claros."
         }
 
         val profileAnswer = runCatching {

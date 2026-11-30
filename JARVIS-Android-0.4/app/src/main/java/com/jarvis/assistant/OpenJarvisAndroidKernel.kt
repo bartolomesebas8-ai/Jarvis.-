@@ -18,7 +18,7 @@ data class OpenJarvisAndroidHealth(
 )
 
 object OpenJarvisAndroidKernel {
-    const val ARCHITECTURE_VERSION = "JARVIS Core 0.6 · Local"
+    const val ARCHITECTURE_VERSION = "JARVIS Core 0.7 · Local"
 
     fun respond(
         context: Context,
