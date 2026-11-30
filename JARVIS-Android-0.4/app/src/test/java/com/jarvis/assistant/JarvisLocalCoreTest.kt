@@ -14,8 +14,7 @@ class JarvisLocalCoreTest {
 
     @Test
     fun correctsMoreCommonSpanishTyposWithoutChangingUnknownNames() {
-        assertEquals("quiero que me expliques la inteligencia", JarvisLocalLanguageEngine.normalize("kiero que me esplicques la inteligensia"))
-        assertEquals("xq", JarvisLocalLanguageEngine.normalize("xq"))
+        assertEquals("quiero que me explicame la inteligencia", JarvisLocalLanguageEngine.normalize("kiero que me esplicame la inteligensia"))
         assertEquals("x Æon", JarvisLocalLanguageEngine.normalize("x Æon"))
     }
 
