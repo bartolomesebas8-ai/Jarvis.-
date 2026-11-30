@@ -8,6 +8,33 @@ import org.junit.Test
 
 class JarvisLocalCoreTest {
     @Test
+    fun understandsQuestionTypesAndExtractsSearchConcepts() {
+        val definition = JarvisQuestionUnderstandingEngine.analyze("¿Qué es la fotosíntesis?")
+        assertEquals(JarvisQuestionType.DEFINITION, definition.type)
+        assertEquals("la fotosintesis", definition.searchQuery)
+        assertTrue(definition.concepts.contains("fotosintesis"))
+
+        val comparison = JarvisQuestionUnderstandingEngine.analyze("Compara la mitosis y la meiosis")
+        assertEquals(JarvisQuestionType.COMPARISON, comparison.type)
+        assertTrue(comparison.searchQuery.contains("mitosis"))
+        assertTrue(comparison.searchQuery.contains("meiosis"))
+
+        val cause = JarvisQuestionUnderstandingEngine.analyze("¿Por qué llueve?")
+        assertEquals(JarvisQuestionType.CAUSE, cause.type)
+        assertEquals("llueve", cause.searchQuery)
+    }
+
+    @Test
+    fun keepsGeneralQueriesAndHandlesEmptyQuestions() {
+        val general = JarvisQuestionUnderstandingEngine.analyze("fotosintesis plantas")
+        assertEquals(JarvisQuestionType.GENERAL, general.type)
+        assertEquals("fotosintesis plantas", general.searchQuery)
+        val empty = JarvisQuestionUnderstandingEngine.analyze("   ")
+        assertEquals(JarvisQuestionType.GENERAL, empty.type)
+        assertTrue(empty.searchQuery.isEmpty())
+    }
+
+    @Test
     fun normalizesAccentsAndCommonTypingErrors() {
         assertEquals("hola como estas", JarvisLocalLanguageEngine.normalize("¡Ola, kmo estás?"))
     }

@@ -13,7 +13,7 @@ import java.util.Locale
  * any external model. Free-form generation is a later milestone.
  */
 object JarvisCore {
-    const val VERSION = "1.0"
+    const val VERSION = "1.1"
 
     /**
      * Normaliza escritura informal frecuente antes de detectar intenciones y buscar
@@ -34,7 +34,9 @@ object JarvisCore {
         val normalized = normalizeForIntent(query)
         val intent = JarvisLocalIntentEngine.classify(query)
         val contextualQuery = JarvisConversationContext.expandFollowUp(query, recentConversation)
-        val normalizedContextualQuery = normalizeForIntent(contextualQuery)
+        val understanding = JarvisQuestionUnderstandingEngine.analyze(contextualQuery)
+        val retrievalQuery = understanding.searchQuery.ifBlank { contextualQuery }
+        val normalizedContextualQuery = normalizeForIntent(retrievalQuery)
 
         if (Regex("^(hola|holaa+|buenos dias|buenas tardes|buenas noches|hey|que tal)( jarvis)?$").matches(normalized)) {
             return "Hola. Soy JARVIS. Mi núcleo local de reglas y búsqueda está activo. La conversación generativa todavía no está conectada. ¿Qué hacemos?"
@@ -61,7 +63,7 @@ object JarvisCore {
         }
 
         val profileAnswer = runCatching {
-            KnowledgeLibrary.answerQuestion(context, contextualQuery)
+            KnowledgeLibrary.answerQuestion(context, retrievalQuery)
                 .takeIf { !it.isNullOrBlank() }
                 ?: KnowledgeLibrary.answerQuestion(context, normalizedContextualQuery)
         }.getOrNull()
@@ -97,7 +99,7 @@ object JarvisCore {
             return "Encontré información en las fuentes web disponibles. Este es un resumen de los resultados; todavía no equivale a una respuesta generada por un modelo de lenguaje:\n\n$sources"
         }
 
-        val learned = runCatching { JarvisLearningEngine.search(context, contextualQuery, 4) }.getOrDefault(emptyList())
+        val learned = runCatching { JarvisLearningEngine.search(context, retrievalQuery, 4) }.getOrDefault(emptyList())
         if (learned.isNotEmpty()) {
             return "Consulté los conocimientos guardados y encontré información relacionada:\n\n" +
                 learned.joinToString("\n\n") { match ->
@@ -106,7 +108,7 @@ object JarvisCore {
                 }
         }
 
-        val docs = runCatching { KnowledgeLibrary.search(context, contextualQuery, 4) }.getOrDefault(emptyList())
+        val docs = runCatching { KnowledgeLibrary.search(context, retrievalQuery, 4) }.getOrDefault(emptyList())
         if (docs.isNotEmpty()) {
             return "Encontré fragmentos relacionados en tu Biblioteca:\n\n" +
                 docs.joinToString("\n\n") { "• ${it.document.name}\n${it.excerpt}" }
