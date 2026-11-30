@@ -226,6 +226,22 @@ object JarvisLearningEngine {
         }.trim()
     }
 
+    /** Promotes a manually reviewed teacher lesson into normal retrieval context. */
+    fun approveTeacherLesson(context: Context, recordId: String): JarvisLearningRecord = synchronized(lock) {
+        val records = readRecords(context)
+        val index = records.indexOfFirst { it.id == recordId && it.sourceType == "teacher_unverified" }
+        require(index >= 0) { "No se encontró una lección pendiente de aprobación." }
+        val current = records[index]
+        val approved = current.copy(
+            sourceType = "teacher_approved",
+            confidence = 0.75,
+            verifiedAt = System.currentTimeMillis()
+        )
+        records[index] = approved
+        persistRecords(context, records)
+        approved
+    }
+
     fun allRecords(context: Context): List<JarvisLearningRecord> =
         synchronized(lock) { readRecords(context).sortedByDescending { it.learnedAt } }
 

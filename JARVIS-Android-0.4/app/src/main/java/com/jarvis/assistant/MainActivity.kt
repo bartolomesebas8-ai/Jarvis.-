@@ -340,6 +340,10 @@ fun Jarvis() {
     val panel = Color(0xFF142238)
     val cyan = Color(0xFF54D6E8)
     var input by remember { mutableStateOf("") }
+    var teacherQuestion by remember { mutableStateOf("") }
+    var teacherAnswer by remember { mutableStateOf("") }
+    var teacherStatus by remember { mutableStateOf("") }
+    var teacherRecords by remember { mutableStateOf(JarvisLearningEngine.allRecords(context).filter { it.sourceType.startsWith("teacher_") }) }
     var lines by remember { mutableStateOf(loadHistory(context)) }
     var showClearDialog by remember { mutableStateOf(false) }
     var showMemoryDialog by remember { mutableStateOf(false) }
@@ -812,7 +816,7 @@ fun Jarvis() {
                     Spacer(Modifier.height(12.dp))
                     Text("Preparando tu espacio…", color = Color(0xFF9CB4C7), fontSize = 12.sp)
                     Spacer(Modifier.height(34.dp))
-                    Text("JARVIS  •  3.13.14", color = Color(0xFF60798D), fontSize = 10.sp, letterSpacing = 1.5.sp)
+                    Text("JARVIS  •  3.13.15", color = Color(0xFF60798D), fontSize = 10.sp, letterSpacing = 1.5.sp)
                 }
             }
         } else {
@@ -848,7 +852,7 @@ fun Jarvis() {
                                     Text("MEMORIA LOCAL ACTIVA", color = Color(0xFFB8C9D8), fontSize = 9.sp, letterSpacing = 0.7.sp)
                                 }
                                 Spacer(Modifier.height(4.dp))
-                                Text("VERSIÓN 3.13.14", color = Color(0xFF7895AA), fontSize = 9.sp, letterSpacing = 1.1.sp)
+                                Text("VERSIÓN 3.13.15", color = Color(0xFF7895AA), fontSize = 9.sp, letterSpacing = 1.1.sp)
                             }
                             if (showSettings) {
                                 TextButton(onClick = { showSettings = false }) { Text("‹ Chat", color = cyan, fontSize = 12.sp) }
@@ -910,6 +914,56 @@ fun Jarvis() {
                                 Text("Estado: núcleo de reglas y recuperación activo. La generación libre de lenguaje todavía requiere desarrollar un modelo propio o conectar un proveedor compatible.", color = Color(0xFFFFD28A), fontSize = 12.sp)
                                 Spacer(Modifier.height(8.dp))
                                 Text("Los conocimientos se guardan localmente. La información externa conserva su fuente y no se considera automáticamente verificada.", color = Color(0xFF9CB4C7), fontSize = 11.sp)
+                            }
+                        }
+                    }
+                    if (expandedSettingsFolder == "core") {
+                        Spacer(Modifier.height(12.dp))
+                        Surface(color = panel, shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
+                            Column(Modifier.padding(16.dp)) {
+                                Text("PROFESOR DE JARVIS · SIN API", color = cyan, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                Spacer(Modifier.height(6.dp))
+                                Text("Prepara una consulta y compártela con ChatGPT. Después vuelve aquí, pega la respuesta y decide si merece incorporarse al cerebro local. Esta modalidad es asistida: no lee conversaciones privadas de ChatGPT ni funciona en segundo plano.", color = Color(0xFFB8C9D8), fontSize = 12.sp)
+                                Spacer(Modifier.height(10.dp))
+                                OutlinedTextField(value = teacherQuestion, onValueChange = { teacherQuestion = it.take(12000) }, modifier = Modifier.fillMaxWidth(), label = { Text("¿Qué quieres enseñarle o consultar?") }, minLines = 2, maxLines = 5)
+                                Button(onClick = {
+                                    teacherStatus = if (teacherQuestion.isBlank()) "Escribe primero una pregunta." else if (runCatching { JarvisTeacherBridge.open(context, teacherQuestion) }.getOrDefault(false)) "Se abrió el menú para compartir. Envía la consulta en ChatGPT y luego vuelve a JARVIS." else "No se pudo abrir el menú para compartir."
+                                }, enabled = teacherQuestion.isNotBlank(), modifier = Modifier.fillMaxWidth()) { Text("Consultar a ChatGPT") }
+                                Spacer(Modifier.height(8.dp))
+                                OutlinedTextField(value = teacherAnswer, onValueChange = { teacherAnswer = it.take(12000) }, modifier = Modifier.fillMaxWidth(), label = { Text("Pega aquí la respuesta del profesor") }, minLines = 3, maxLines = 8)
+                                Button(onClick = {
+                                    try {
+                                        require(teacherAnswer.isNotBlank()) { "Pega primero una respuesta." }
+                                        val title = teacherQuestion.lineSequence().firstOrNull().orEmpty().take(120).ifBlank { "Lección de ChatGPT" }
+                                        JarvisLearningEngine.addKnowledge(context, title, "Profesor de JARVIS", teacherAnswer, sourceType = "teacher_unverified", sourceTitle = "ChatGPT · importación manual", confidence = 0.45)
+                                        teacherAnswer = ""
+                                        teacherRecords = JarvisLearningEngine.allRecords(context).filter { it.sourceType.startsWith("teacher_") }
+                                        teacherStatus = "Respuesta guardada como NO VERIFICADA. Revísala antes de aprobarla."
+                                    } catch (error: Exception) { teacherStatus = error.message ?: "No se pudo guardar la respuesta." }
+                                }, enabled = teacherAnswer.isNotBlank(), modifier = Modifier.fillMaxWidth()) { Text("Guardar respuesta para revisar") }
+                                if (teacherStatus.isNotBlank()) Text(teacherStatus, color = Color(0xFFFFD28A), fontSize = 11.sp)
+                                val pendingTeacherLessons = teacherRecords.filter { it.sourceType == "teacher_unverified" }
+                                if (pendingTeacherLessons.isNotEmpty()) {
+                                    Spacer(Modifier.height(10.dp))
+                                    Text("LECCIONES PENDIENTES DE REVISIÓN", color = cyan, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                    pendingTeacherLessons.take(8).forEach { lesson ->
+                                        Spacer(Modifier.height(6.dp))
+                                        Surface(color = Color(0xFF0D1A29), shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth()) {
+                                            Column(Modifier.padding(10.dp)) {
+                                                Text(lesson.title, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                                Text(lesson.content.take(260), color = Color(0xFF9CB4C7), fontSize = 10.sp)
+                                                Button(onClick = {
+                                                    try {
+                                                        JarvisLearningEngine.approveTeacherLesson(context, lesson.id)
+                                                        teacherRecords = JarvisLearningEngine.allRecords(context).filter { it.sourceType.startsWith("teacher_") }
+                                                        teacherStatus = "Lección aprobada. JARVIS ya puede recuperarla en sus respuestas."
+                                                    } catch (error: Exception) { teacherStatus = error.message ?: "No se pudo aprobar la lección." }
+                                                }, modifier = Modifier.fillMaxWidth()) { Text("Aprobar y enseñar al cerebro") }
+                                            }
+                                        }
+                                    }
+                                }
+                                Text("Las respuestas sin aprobar no se usan como conocimiento fiable. Puedes aprobar solo después de revisar su exactitud.", color = Color(0xFF8FAABD), fontSize = 10.sp)
                             }
                         }
                     }
@@ -1236,7 +1290,7 @@ Text("Fechas admitidas: dd/MM/yyyy o yyyy-MM-dd, con hora HH:mm opcional.", colo
                         Button(onClick = { sendMessage() }, enabled = input.isNotBlank()) { Text("Enviar") }
                     }
                     Spacer(Modifier.height(8.dp))
-                    Text("JARVIS 3.13.14 · Modo local", color = Color.Gray, fontSize = 11.sp)
+                    Text("JARVIS 3.13.15 · Modo local", color = Color.Gray, fontSize = 11.sp)
                 }
             }
         }
