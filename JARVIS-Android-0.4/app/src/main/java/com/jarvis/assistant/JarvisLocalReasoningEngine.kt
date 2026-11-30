@@ -1,6 +1,7 @@
 package com.jarvis.assistant
 
 import java.util.Locale
+import java.text.Normalizer
 
 /**
  * Razonador aritmético local seguro: analiza expresiones con un parser pequeño,
@@ -29,7 +30,7 @@ object JarvisLocalReasoningEngine {
     }
 
     private fun expressionFrom(input: String): String? {
-        var value = JarvisLocalLanguageEngine.normalize(input)
+        var value = Normalizer.normalize(input.lowercase(Locale.ROOT), Normalizer.Form.NFD)\n            .replace(Regex("\\\\p{Mn}+"), "")\n            .replace("¿", "").replace("?", "").replace("¡", "").trim()
         val prefixes = listOf("cuanto es ", "cuanto da ", "calcula ", "resuelve ", "resultado de ", "cuanto seria ")
         prefixes.forEach { prefix -> if (value.startsWith(prefix)) value = value.removePrefix(prefix) }
         value = value.replace(Regex("\\bmas\\b"), "+")

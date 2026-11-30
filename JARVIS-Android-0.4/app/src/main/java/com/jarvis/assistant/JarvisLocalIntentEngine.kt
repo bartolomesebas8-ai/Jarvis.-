@@ -11,7 +11,7 @@ enum class JarvisIntent {
 
 object JarvisLocalIntentEngine {
     fun classify(message: String): JarvisIntent {
-        val text = JarvisLocalLanguageEngine.normalize(message)
+        if (JarvisLocalReasoningEngine.looksLikeCalculation(message)) return JarvisIntent.CALCULATION\n        val text = JarvisLocalLanguageEngine.normalize(message)
         if (text.isBlank()) return JarvisIntent.GENERAL
         if (Regex("^(hola|holaa+|buenos dias|buenas tardes|buenas noches|hey|que tal)( jarvis)?$").matches(text)) return JarvisIntent.GREETING
         if (text.contains("como te llamas") || text == "quien eres") return JarvisIntent.IDENTITY
