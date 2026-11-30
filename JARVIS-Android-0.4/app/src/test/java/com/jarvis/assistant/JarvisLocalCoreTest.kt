@@ -35,6 +35,21 @@ class JarvisLocalCoreTest {
     }
 
     @Test
+    fun presentsEvidenceAccordingToQuestionType() {
+        val evidence = "• Fotosíntesis: proceso de las plantas"
+        assertTrue(JarvisAnswerPresentationEngine.present(JarvisQuestionType.DEFINITION, evidence).startsWith("Definición encontrada:"))
+        assertTrue(JarvisAnswerPresentationEngine.present(JarvisQuestionType.COMPARISON, evidence).startsWith("Información encontrada para comparar:"))
+        assertTrue(JarvisAnswerPresentationEngine.present(JarvisQuestionType.LIST, evidence).startsWith("Elementos encontrados:"))
+        assertEquals(evidence, JarvisAnswerPresentationEngine.present(JarvisQuestionType.GENERAL, evidence))
+    }
+
+    @Test
+    fun presentationKeepsContradictoryEvidenceVisible() {
+        val conflict = "Encontré datos contradictorios sobre el mismo tema."
+        assertEquals(conflict, JarvisAnswerPresentationEngine.present(JarvisQuestionType.DEFINITION, conflict))
+    }
+
+    @Test
     fun normalizesAccentsAndCommonTypingErrors() {
         assertEquals("hola como estas", JarvisLocalLanguageEngine.normalize("¡Ola, kmo estás?"))
     }

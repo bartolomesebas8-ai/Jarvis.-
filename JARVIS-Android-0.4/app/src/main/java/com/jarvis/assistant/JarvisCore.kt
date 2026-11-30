@@ -13,7 +13,7 @@ import java.util.Locale
  * any external model. Free-form generation is a later milestone.
  */
 object JarvisCore {
-    const val VERSION = "1.1"
+    const val VERSION = "1.2"
 
     /**
      * Normaliza escritura informal frecuente antes de detectar intenciones y buscar
@@ -68,7 +68,8 @@ object JarvisCore {
                 ?: KnowledgeLibrary.answerQuestion(context, normalizedContextualQuery)
         }.getOrNull()
         if (!profileAnswer.isNullOrBlank()) {
-            return "Encontré esto en la información guardada en JARVIS: $profileAnswer"
+            val presented = JarvisAnswerPresentationEngine.present(understanding.type, profileAnswer)
+            return "Encontré esto en la información guardada en JARVIS:\n\n$presented"
         }
 
         val queryTerms = normalizedContextualQuery.split(" ").filter { it.length >= 3 }.toSet()
