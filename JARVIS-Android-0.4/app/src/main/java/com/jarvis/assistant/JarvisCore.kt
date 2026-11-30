@@ -13,7 +13,7 @@ import java.util.Locale
  * any external model. Free-form generation is a later milestone.
  */
 object JarvisCore {
-    const val VERSION = "0.5"
+    const val VERSION = "0.6"
 
     /**
      * Normaliza escritura informal frecuente antes de detectar intenciones y buscar
@@ -89,7 +89,8 @@ object JarvisCore {
             return "Encontré información en las fuentes web disponibles. Este es un resumen de los resultados; todavía no equivale a una respuesta generada por un modelo de lenguaje:\n\n$sources"
         }
 
-        val learned = runCatching { JarvisLearningEngine.search(context, query, 4) }.getOrDefault(emptyList())
+        val contextualQuery = JarvisConversationContext.expandFollowUp(query, recentConversation)
+        val learned = runCatching { JarvisLearningEngine.search(context, contextualQuery, 4) }.getOrDefault(emptyList())
         if (learned.isNotEmpty()) {
             return "Consulté los conocimientos guardados y encontré información relacionada:\n\n" +
                 learned.joinToString("\n\n") { match ->
@@ -98,7 +99,7 @@ object JarvisCore {
                 }
         }
 
-        val docs = runCatching { KnowledgeLibrary.search(context, query, 4) }.getOrDefault(emptyList())
+        val docs = runCatching { KnowledgeLibrary.search(context, contextualQuery, 4) }.getOrDefault(emptyList())
         if (docs.isNotEmpty()) {
             return "Encontré fragmentos relacionados en tu Biblioteca:\n\n" +
                 docs.joinToString("\n\n") { "• ${it.document.name}\n${it.excerpt}" }

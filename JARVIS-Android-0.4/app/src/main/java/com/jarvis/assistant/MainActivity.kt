@@ -882,11 +882,11 @@ fun Jarvis() {
                     if (expandedSettingsFolder == "core") {
                         Surface(color = panel, shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
                             Column(Modifier.padding(16.dp)) {
-                                Text("JARVIS CORE · 0.5", color = cyan, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                Text("JARVIS CORE · 0.6", color = cyan, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                                 Spacer(Modifier.height(8.dp))
                                 Text("El núcleo propio de JARVIS funciona en el dispositivo: interpreta mensajes, organiza la conversación y consulta su memoria, biblioteca y conocimientos guardados. No depende de ChatGPT, Claude, Gemini, Qwen ni Gemma.", color = Color(0xFFB8C9D8), fontSize = 13.sp)
                                 Spacer(Modifier.height(10.dp))
-                                Text("Estado: motor local inicial activo. La comprensión y generación avanzada se desarrollarán por etapas; por ahora responde mediante procesamiento local, reglas y recuperación de conocimientos.", color = Color(0xFFFFD28A), fontSize = 12.sp)
+                                Text("Estado: motor local 0.6 activo: búsqueda contextual y recuperación mejorada. La generación avanzada se desarrollarán por etapas; por ahora responde mediante procesamiento local, reglas y recuperación de conocimientos.", color = Color(0xFFFFD28A), fontSize = 12.sp)
                                 Spacer(Modifier.height(8.dp))
                                 Text("Los conocimientos se guardan localmente. La información externa conserva su fuente y no se considera automáticamente verificada.", color = Color(0xFF9CB4C7), fontSize = 11.sp)
                             }

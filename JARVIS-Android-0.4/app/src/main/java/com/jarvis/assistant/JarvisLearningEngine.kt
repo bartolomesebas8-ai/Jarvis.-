@@ -175,37 +175,40 @@ object JarvisLearningEngine {
     }
 
     fun search(context: Context, query: String, limit: Int = 8): List<JarvisLearningMatch> {
-        val terms = normalize(query).split(" ").filter { it.length >= 2 }.distinct()
+        val normalizedQuery = JarvisLocalLanguageEngine.normalize(query)
+        val terms = JarvisLocalSearchEngine.terms(normalizedQuery)
         if (terms.isEmpty()) return emptyList()
         return synchronized(lock) {
-            readRecords(context).mapNotNull { record ->
-                val searchable = normalize(record.title + " " + record.topic + " " + record.content)
-                val titleText = normalize(record.title + " " + record.topic)
-                val hits = terms.count { searchable.contains(it) }
-                if (hits == 0) null else {
-                    val titleHits = terms.count { titleText.contains(it) }
-                    val exactPhrase = if (searchable.contains(normalize(query))) 8 else 0
-                    val score = hits * 3 + titleHits * 5 + exactPhrase
-                    val firstTerm = terms.firstOrNull { searchable.contains(it) }
-                    val originalAt = if (firstTerm == null) 0 else normalize(record.content).indexOf(firstTerm).coerceAtLeast(0)
-                    val start = (originalAt - 160).coerceAtLeast(0)
-                    val end = (originalAt + 420).coerceAtMost(record.content.length)
-                    JarvisLearningMatch(
-                        record, score,
-                        record.content.substring(start, end).replace(Regex("\\s+"), " ").trim()
+            readRecords(context)
+                // Las antiguas respuestas externas no verificadas se conservan en disco,
+                // pero no se muestran como conocimiento fiable ni se usan en respuestas.
+                .filter { it.sourceType != "teacher_unverified" }
+                .mapNotNull { record ->
+                    val titleText = record.title + " " + record.topic
+                    val score = JarvisLocalSearchEngine.score(
+                        normalizedQuery, titleText, record.content
                     )
+                    if (score <= 0) null else {
+                        val normalizedContent = JarvisLocalLanguageEngine.normalize(record.content)
+                        val firstTerm = terms.firstOrNull { normalizedContent.contains(it) }
+                        val normalizedAt = if (firstTerm == null) 0 else normalizedContent.indexOf(firstTerm).coerceAtLeast(0)
+                        val start = (normalizedAt - 160).coerceAtLeast(0)
+                        val end = (normalizedAt + 420).coerceAtMost(record.content.length)
+                        JarvisLearningMatch(
+                            record, score,
+                            record.content.substring(start, end).replace(Regex("\\s+"), " ").trim()
+                        )
+                    }
                 }
-            }.sortedWith(compareByDescending<JarvisLearningMatch> { it.score }.thenByDescending { it.record.learnedAt })
+                .sortedWith(compareByDescending<JarvisLearningMatch> { it.score }.thenByDescending { it.record.learnedAt })
                 .take(limit.coerceIn(1, 20))
         }
     }
 
     /** Relevant excerpts that can be appended to a conversation prompt. */
     fun contextFor(context: Context, query: String, maxChars: Int = 6000): String {
-        // Teacher handoff answers are stored for explicit review, never injected into
-        // automatic model context until the user has independently approved them.
+        // Only locally stored knowledge that is eligible for normal retrieval is included.
         val matches = search(context, query, 6)
-            .filter { it.record.sourceType != "teacher_unverified" }
         if (matches.isEmpty()) return ""
         return buildString {
             appendLine("CONOCIMIENTOS APRENDIDOS Y GUARDADOS (usa solo lo pertinente; conserva las fuentes):")
@@ -218,21 +221,6 @@ object JarvisLearningEngine {
                 append(block)
             }
         }.trim()
-    }
-
-    fun approveTeacherLesson(context: Context, recordId: String): JarvisLearningRecord = synchronized(lock) {
-        val records = readRecords(context)
-        val index = records.indexOfFirst { it.id == recordId && it.sourceType == "teacher_unverified" }
-        require(index >= 0) { "No se encontró una lección pendiente de aprobación." }
-        val current = records[index]
-        val approved = current.copy(
-            sourceType = "teacher_approved",
-            confidence = 0.75,
-            verifiedAt = System.currentTimeMillis()
-        )
-        records[index] = approved
-        persistRecords(context, records)
-        approved
     }
 
     fun allRecords(context: Context): List<JarvisLearningRecord> =
