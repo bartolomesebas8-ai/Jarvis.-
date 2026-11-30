@@ -18,7 +18,7 @@ data class OpenJarvisAndroidHealth(
 )
 
 object OpenJarvisAndroidKernel {
-    const val ARCHITECTURE_VERSION = "JARVIS Core 0.1"
+    const val ARCHITECTURE_VERSION = "JARVIS Core 0.5 · Local"
 
     fun respond(
         context: Context,
@@ -38,7 +38,7 @@ object OpenJarvisAndroidKernel {
             learnedRecords = learning.records,
             learningSessions = learning.sessions,
             importedDocuments = documents,
-            webResearchProvider = JarvisFreeWebResearchProvider.displayName
+            webResearchProvider = "Opcional; el núcleo no depende de Internet"
         )
     }
 }

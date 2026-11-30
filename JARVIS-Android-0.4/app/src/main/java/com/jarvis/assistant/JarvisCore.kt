@@ -13,33 +13,13 @@ import java.util.Locale
  * any external model. Free-form generation is a later milestone.
  */
 object JarvisCore {
-    const val VERSION = "0.4"
+    const val VERSION = "0.5"
 
     /**
      * Normaliza escritura informal frecuente antes de detectar intenciones y buscar
      * recuerdos. No reescribe el mensaje visible ni inventa palabras cuando hay duda.
      */
-    private fun normalizeForIntent(input: String): String {
-        val noAccents = java.text.Normalizer.normalize(input.lowercase(Locale.ROOT), java.text.Normalizer.Form.NFD)
-            .replace(Regex("\\p{Mn}+"), "")
-        val cleaned = noAccents
-            .replace(Regex("[¿?¡!,.;:]"), " ")
-            .replace(Regex("\\s+"), " ")
-            .trim()
-        val informal = mapOf(
-            "kmo" to "como", "komo" to "como", "q" to "que", "ke" to "que",
-            "k" to "que", "ola" to "hola", "holaa" to "hola",
-            "yamo" to "llamo", "yama" to "llama",
-            "nonbre" to "nombre", "nobre" to "nombre", "nmbre" to "nombre",
-            "dimee" to "dime", "xq" to "porque"
-        )
-        var result = " $cleaned "
-        informal.forEach { (wrong, right) ->
-            val pattern = if (wrong.contains("(")) wrong else Regex.escape(wrong)
-            result = result.replace(Regex("(?<![\\p{L}])$pattern(?![\\p{L}])"), right)
-        }
-        return result.trim().replace(Regex("\\s+"), " ")
-    }
+    private fun normalizeForIntent(input: String): String = JarvisLocalLanguageEngine.normalize(input)
 
     fun respond(
         context: Context,

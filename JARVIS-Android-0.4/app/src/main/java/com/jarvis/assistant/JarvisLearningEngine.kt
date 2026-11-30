@@ -22,12 +22,6 @@ data class JarvisLearningSession(
 )
 data class JarvisLearningStats(val records: Int, val sessions: Int, val totalBytes: Long, val lastLearnedAt: Long)
 
-/** Contract for a future local or remote teacher; no paid API is assumed. */
-interface JarvisLearningTeacher {
-    val displayName: String
-    suspend fun teach(topic: String, conversation: List<JarvisLearningMessage>): String
-}
-
 /** Search-provider contract. Every returned page must retain its source URL. */
 interface JarvisResearchProvider {
     val displayName: String
@@ -226,7 +220,6 @@ object JarvisLearningEngine {
         }.trim()
     }
 
-    /** Promotes a manually reviewed teacher lesson into normal retrieval context. */
     fun approveTeacherLesson(context: Context, recordId: String): JarvisLearningRecord = synchronized(lock) {
         val records = readRecords(context)
         val index = records.indexOfFirst { it.id == recordId && it.sourceType == "teacher_unverified" }
