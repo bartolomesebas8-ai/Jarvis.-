@@ -29,9 +29,9 @@ object JarvisCore {
         val informal = mapOf(
             "kmo" to "como", "komo" to "como", "q" to "que", "ke" to "que",
             "k" to "que", "ola" to "hola", "holaa" to "hola",
-            "yamo" to "llamo", "yama" to "llama", "yam(o|a)" to "llam\\$1",
+            "yamo" to "llamo", "yama" to "llama",
             "nonbre" to "nombre", "nobre" to "nombre", "nmbre" to "nombre",
-            "dimee" to "dime", " xq " to " porque "
+            "dimee" to "dime", "xq" to "porque"
         )
         var result = " $cleaned "
         informal.forEach { (wrong, right) ->
@@ -125,10 +125,15 @@ object JarvisCore {
         }
 
         val continuity = recentConversation.lineSequence().filter { it.isNotBlank() }.toList().takeLast(2).joinToString(" ")
+        val fallbackVariants = listOf(
+            "No encontré todavía información suficiente para responder con seguridad. Puedo revisar lo que hay en tu memoria y Biblioteca, pero mi núcleo aún no es un modelo generativo libre.",
+            "Por ahora no tengo una respuesta fiable. Prefiero decírtelo antes que inventar: mi sistema recupera datos guardados, aunque todavía no conversa con la flexibilidad de un modelo generativo.",
+            "Revisé la información local disponible y no apareció una respuesta clara. Todavía estoy limitado a reglas y recuperación de datos, no a generar cualquier conversación."
+        )
         return buildString {
-            append("Todavía no tengo una respuesta fiable para eso. Mi núcleo actual reconoce algunas consultas y recupera información guardada, pero no es un modelo generativo y no puede conversar libremente sobre cualquier tema.")
-            if (continuity.isNotBlank()) append("\n\nTengo presente el contexto reciente: ").append(continuity.take(240))
-            append("\n\nPuedes pedirme que busque el tema en Internet o guardar información para consultarla después.")
+            append(fallbackVariants[(normalized.hashCode().ushr(1)) % fallbackVariants.size])
+            if (continuity.isNotBlank()) append("\n\nComo contexto, veníamos hablando de: ").append(continuity.take(240))
+            append("\n\nSi quieres, puedo buscar ese tema en Internet o guardar información para consultarla después.")
         }
     }
 }
