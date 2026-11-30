@@ -13,8 +13,8 @@ android {
         minSdk = 33
         ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
         targetSdk = 35
-        versionCode = 62
-        versionName = "3.13.18"
+        versionCode = 63
+        versionName = "3.13.19"
     }
     buildFeatures { compose = true }
     chaquopy { defaultConfig { version = "3.12" } }
@@ -35,5 +35,6 @@ dependencies {
     implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.compose.material3:material3")
     implementation("org.apache-extras.beanshell:bsh:2.0b6")
+    testImplementation("junit:junit:4.13.2")
     debugImplementation("androidx.compose.ui:ui-tooling")
 }

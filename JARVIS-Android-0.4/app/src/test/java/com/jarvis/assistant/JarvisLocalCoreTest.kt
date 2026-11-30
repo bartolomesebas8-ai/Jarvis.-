@@ -1,0 +1,54 @@
+package com.jarvis.assistant
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class JarvisLocalCoreTest {
+    @Test
+    fun normalizesAccentsAndCommonTypingErrors() {
+        assertEquals("hola como estas", JarvisLocalLanguageEngine.normalize("¡Ola, kmo estás?"))
+    }
+
+    @Test
+    fun recognizesGreetingAndIdentity() {
+        assertEquals(JarvisIntent.GREETING, JarvisLocalIntentEngine.classify("Holaaa, JARVIS"))
+        assertEquals(JarvisIntent.IDENTITY, JarvisLocalIntentEngine.classify("¿Quién eres?"))
+    }
+
+    @Test
+    fun recognizesMemoryAndFollowUpRequests() {
+        assertEquals(JarvisIntent.MEMORY_QUERY, JarvisLocalIntentEngine.classify("¿Qué recuerdas de mí?"))
+        assertEquals(JarvisIntent.FOLLOW_UP, JarvisLocalIntentEngine.classify("Dime más"))
+    }
+
+    @Test
+    fun recognizesAndSolvesNaturalLanguageArithmetic() {
+        assertEquals(JarvisIntent.CALCULATION, JarvisLocalIntentEngine.classify("¿Cuánto es 12 más 5?"))
+        assertEquals("El resultado es 17.", JarvisLocalReasoningEngine.calculate("¿Cuánto es 12 más 5?"))
+        assertEquals("El resultado es 14.", JarvisLocalReasoningEngine.calculate("(8 - 1) por 2"))
+    }
+
+    @Test
+    fun rejectsDivisionByZeroAndMalformedExpressions() {
+        assertNull(JarvisLocalReasoningEngine.calculate("10 entre 0"))
+        assertNull(JarvisLocalReasoningEngine.calculate("5 + ("))
+    }
+
+    @Test
+    fun searchRanksTitleMatchesAboveContentOnlyMatches() {
+        val titleMatch = JarvisLocalSearchEngine.score("fotosintesis", "Fotosíntesis", "Proceso de las plantas")
+        val contentMatch = JarvisLocalSearchEngine.score("fotosintesis", "Biología", "La fotosíntesis ocurre en las plantas")
+        assertTrue(titleMatch > contentMatch)
+    }
+
+    @Test
+    fun expandsShortFollowUpUsingPreviousUserMessage() {
+        val history = "TÚ: ¿Qué es la fotosíntesis?\nJARVIS: Es un proceso de las plantas."
+        assertEquals(
+            "¿Qué es la fotosíntesis?. Seguimiento: Dime más",
+            JarvisConversationContext.expandFollowUp("Dime más", history)
+        )
+    }
+}

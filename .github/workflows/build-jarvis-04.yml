@@ -30,6 +30,8 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
+      - name: Ejecutar pruebas automáticas del núcleo
+        run: gradle -p JARVIS-Android-0.4 :app:testDebugUnitTest
       - name: Construir APK
         run: gradle -p JARVIS-Android-0.4 :app:assembleDebug
       - name: Publicar APK
