@@ -108,6 +108,28 @@ class JarvisLocalCoreTest {
     }
 
     @Test
+    fun evidenceSynthesisCombinesRelevantSourcesWithoutRepeatingFacts() {
+        val result = JarvisEvidenceSynthesizer.compose(
+            listOf(
+                JarvisEvidenceSynthesizer.Evidence("La capital es Lima.", "documento: geografia.txt", 90),
+                JarvisEvidenceSynthesizer.Evidence("La capital es Lima.", "memoria local", 85),
+                JarvisEvidenceSynthesizer.Evidence("Perú está en Sudamérica.", "documento: pais.txt", 82),
+                JarvisEvidenceSynthesizer.Evidence("Dato irrelevante.", "historial", 10)
+            )
+        )
+        assertTrue(result!!.contains("La capital es Lima."))
+        assertTrue(result.contains("Perú está en Sudamérica."))
+        assertTrue(result.contains("documento: geografia.txt"))
+        assertFalse(result.contains("Dato irrelevante."))
+        assertEquals(1, Regex("La capital es Lima").findAll(result).count())
+    }
+
+    @Test
+    fun evidenceSynthesisRejectsEmptyEvidence() {
+        assertNull(JarvisEvidenceSynthesizer.compose(emptyList()))
+    }
+
+    @Test
     fun documentFactsKeepTheirOriginalFileAsSource() {
         assertEquals(
             "Nombre: Ana (documento: datos_personales.txt)",

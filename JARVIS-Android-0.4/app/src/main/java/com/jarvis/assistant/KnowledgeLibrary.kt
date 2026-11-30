@@ -164,7 +164,7 @@ object KnowledgeLibrary {
             return hits * 20 + phraseBonus
         }
 
-        data class Candidate(val score: Int, val priority: Int, val answer: String)
+        data class Candidate(val score: Int, val priority: Int, val answer: String, val source: String)
         val candidates = mutableListOf<Candidate>()
 
         // Structured facts and imported documents.
@@ -177,12 +177,12 @@ object KnowledgeLibrary {
                 val value = split[1].trim()
                 if (key.isBlank() || value.isBlank() || key.length > 100) return@lineLoop
                 val score = scoreAgainst(key)
-                if (score > 0) candidates.add(Candidate(score + 15, 3, formatDocumentFact(document.name, key, value)))
+                if (score > 0) candidates.add(Candidate(score + 15, 3, formatDocumentFact(document.name, key, value), "documento: ${document.name}"))
             }
             val docScore = scoreAgainst(document.name)
             if (docScore > 0) {
                 val excerpt = body.replace(Regex("\\s+"), " ").trim().take(500)
-                if (excerpt.isNotBlank()) candidates.add(Candidate(docScore, 1, excerpt))
+                if (excerpt.isNotBlank()) candidates.add(Candidate(docScore, 1, excerpt, "documento: ${document.name}"))
             }
         }
 
@@ -198,7 +198,7 @@ object KnowledgeLibrary {
                         val savedText = item.optString("text", "").trim()
                         if (savedText.isNotBlank()) {
                             val score = scoreAgainst(savedText)
-                            if (score > 0) candidates.add(Candidate(score + 10, 2, savedText))
+                            if (score > 0) candidates.add(Candidate(score + 10, 2, savedText, "memoria local"))
                         }
                     }
                 }
@@ -220,7 +220,7 @@ object KnowledgeLibrary {
                             previousUser = text
                         } else if (who == "JARVIS" && !previousUser.isNullOrBlank() && text.isNotBlank()) {
                             val score = scoreAgainst(previousUser.orEmpty())
-                            if (score > 0) candidates.add(Candidate(score, 1, text))
+                            if (score > 0) candidates.add(Candidate(score, 1, text, "historial de conversación"))
                             previousUser = null
                         }
                     }
@@ -229,10 +229,10 @@ object KnowledgeLibrary {
         }
 
         val minimumScore = if (rawQuestionWords.size <= 1) 20 else 25
-        return candidates
+        val evidence = candidates
             .filter { it.score >= minimumScore && it.answer.isNotBlank() }
-            .maxWithOrNull(compareBy<Candidate> { it.score }.thenBy { it.priority })
-            ?.answer
+            .map { JarvisEvidenceSynthesizer.Evidence(it.answer, it.source, it.score + it.priority * 2) }
+        return JarvisEvidenceSynthesizer.compose(evidence)
     }
 
     fun remove(context: Context, id: String): Boolean {
