@@ -45,6 +45,22 @@ class JarvisLocalCoreTest {
     }
 
     @Test
+    fun rejectsSearchResultsWithOnlyOneUnrelatedMatchingWord() {
+        val score = JarvisLocalSearchEngine.score(
+            "sistema solar planetas distancia", "Astronomía básica", "Los planetas giran alrededor del sol"
+        )
+        assertEquals(0, score)
+    }
+
+    @Test
+    fun acceptsSearchResultsWhenEnoughQueryTermsMatch() {
+        val score = JarvisLocalSearchEngine.score(
+            "sistema solar planetas", "Sistema solar", "Los planetas giran alrededor del sol"
+        )
+        assertTrue(score > 0)
+    }
+
+    @Test
     fun expandsShortFollowUpUsingPreviousUserMessage() {
         val history = "TÚ: ¿Qué es la fotosíntesis?\nJARVIS: Es un proceso de las plantas."
         assertEquals(

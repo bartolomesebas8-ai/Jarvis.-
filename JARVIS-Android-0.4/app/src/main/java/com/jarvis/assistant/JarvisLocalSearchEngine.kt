@@ -36,6 +36,10 @@ object JarvisLocalSearchEngine {
             }
         }
         if (matched == 0) return 0
+        // Evita resultados engañosos: las consultas largas deben coincidir
+        // en una parte suficiente de sus términos, no solo en una palabra suelta.
+        val minimumMatches = if (queryTerms.size <= 2) 1 else (queryTerms.size + 1) / 2
+        if (matched < minimumMatches) return 0
         val coverage = (matched * 20) / queryTerms.size
         val phrase = JarvisLocalLanguageEngine.normalize(titleAndTopic + " " + content)
             .contains(JarvisLocalLanguageEngine.normalize(query))

@@ -13,8 +13,8 @@ android {
         minSdk = 33
         ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
         targetSdk = 35
-        versionCode = 64
-        versionName = "3.13.20"
+        versionCode = 65
+        versionName = "3.13.21"
     }
     buildFeatures { compose = true }
     chaquopy { defaultConfig { version = "3.12" } }
