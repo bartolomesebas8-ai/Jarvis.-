@@ -82,4 +82,29 @@ class JarvisLocalCoreTest {
     fun leavesFollowUpUnchangedWhenThereIsNoConversationHistory() {
         assertEquals("Dame un ejemplo", JarvisConversationContext.expandFollowUp("Dame un ejemplo", ""))
     }
+    @Test
+    fun documentSearchRejectsLongQueriesWithInsufficientMatches() {
+        val score = KnowledgeLibrary.scoreDocument(
+            "sistema solar planetas distancia",
+            "Apuntes de ciencias",
+            "Los planetas giran alrededor del sol."
+        )
+        assertEquals(0, score)
+    }
+
+    @Test
+    fun documentSearchPrioritizesMatchingDocumentTitles() {
+        val titleScore = KnowledgeLibrary.scoreDocument(
+            "fotosintesis plantas",
+            "Fotosíntesis de las plantas",
+            "Proceso biológico que transforma energía."
+        )
+        val bodyScore = KnowledgeLibrary.scoreDocument(
+            "fotosintesis plantas",
+            "Biología general",
+            "La fotosíntesis ocurre en las plantas."
+        )
+        assertTrue(titleScore > bodyScore)
+    }
+
 }

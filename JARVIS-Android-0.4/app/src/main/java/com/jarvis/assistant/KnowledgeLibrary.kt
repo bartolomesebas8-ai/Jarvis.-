@@ -86,22 +86,26 @@ object KnowledgeLibrary {
         return file.readText(Charsets.UTF_8)
     }
 
+    internal fun scoreDocument(query: String, documentName: String, body: String): Int =
+        JarvisLocalSearchEngine.score(query, documentName, body)
+
     fun search(context: Context, query: String, limit: Int = 20): List<KnowledgeMatch> {
-        val terms = query.trim().lowercase(Locale.ROOT).split(Regex("\\s+")).filter { it.length >= 2 }.distinct()
+        val terms = JarvisLocalSearchEngine.terms(query)
         if (terms.isEmpty()) return emptyList()
         return list(context).mapNotNull { doc ->
             val body = try { read(context, doc.id) } catch (_: Exception) { return@mapNotNull null }
-            val lower = body.lowercase(Locale.ROOT)
-            val hits = terms.count { lower.contains(it) }
-            if (hits == 0) null else {
-                val first = terms.firstOrNull { lower.contains(it) } ?: terms.first()
-                val at = lower.indexOf(first).coerceAtLeast(0)
+            val score = scoreDocument(query, doc.name, body)
+            if (score <= 0) null else {
+                val normalizedBody = JarvisLocalLanguageEngine.normalize(body)
+                val first = terms.firstOrNull { normalizedBody.contains(it) }
+                val at = if (first == null) 0 else normalizedBody.indexOf(first).coerceAtLeast(0)
                 val start = (at - 100).coerceAtLeast(0)
                 val end = (at + 260).coerceAtMost(body.length)
-                KnowledgeMatch(doc, body.substring(start, end).replace(Regex("\\s+"), " ").trim())
+                KnowledgeMatch(doc, body.substring(start, end).replace(Regex("\\s+"), " ").trim()) to score
             }
-        }.sortedByDescending { match -> terms.count { match.excerpt.lowercase(Locale.ROOT).contains(it) } }
-            .take(limit)
+        }.sortedByDescending { it.second }
+            .take(limit.coerceIn(1, 50))
+            .map { it.first }
     }
 
     /**
