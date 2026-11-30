@@ -5,7 +5,7 @@ package com.jarvis.assistant
  * recuperación local. No genera hechos ni sustituye un modelo de lenguaje.
  */
 enum class JarvisQuestionType {
-    DEFINITION, EXPLANATION, CAUSE, PROCESS, COMPARISON, LIST, SUMMARY, EXAMPLE, GENERAL
+    DEFINITION, EXPLANATION, CAUSE, PROCESS, COMPARISON, LIST, SUMMARY, EXAMPLE, PURPOSE, TIME, LOCATION, QUANTITY, GENERAL
 }
 
 data class JarvisQuestionUnderstanding(
@@ -17,6 +17,14 @@ data class JarvisQuestionUnderstanding(
 object JarvisQuestionUnderstandingEngine {
     private val prefixes = listOf(
         "cual es la diferencia entre" to JarvisQuestionType.COMPARISON,
+        "para que sirve" to JarvisQuestionType.PURPOSE,
+        "para que se usa" to JarvisQuestionType.PURPOSE,
+        "cuantos" to JarvisQuestionType.QUANTITY,
+        "cuantas" to JarvisQuestionType.QUANTITY,
+        "cuanto" to JarvisQuestionType.QUANTITY,
+        "cuanta" to JarvisQuestionType.QUANTITY,
+        "cuando" to JarvisQuestionType.TIME,
+        "donde" to JarvisQuestionType.LOCATION,
         "diferencia entre" to JarvisQuestionType.COMPARISON,
         "compara entre" to JarvisQuestionType.COMPARISON,
         "compara" to JarvisQuestionType.COMPARISON,

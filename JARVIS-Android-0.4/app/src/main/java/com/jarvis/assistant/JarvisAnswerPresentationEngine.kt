@@ -18,6 +18,10 @@ object JarvisAnswerPresentationEngine {
             JarvisQuestionType.LIST -> "Elementos encontrados:"
             JarvisQuestionType.SUMMARY -> "Información para el resumen:"
             JarvisQuestionType.EXAMPLE -> "Ejemplo o información relacionada:"
+            JarvisQuestionType.PURPOSE -> "Información sobre su utilidad:"
+            JarvisQuestionType.TIME -> "Información sobre cuándo ocurre:"
+            JarvisQuestionType.LOCATION -> "Información sobre dónde se encuentra:"
+            JarvisQuestionType.QUANTITY -> "Información sobre cantidad:"
             JarvisQuestionType.GENERAL -> return answer
         }
         return "$heading\n\n$answer"

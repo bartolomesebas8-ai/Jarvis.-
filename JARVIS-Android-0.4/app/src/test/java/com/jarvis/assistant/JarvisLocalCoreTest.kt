@@ -41,6 +41,7 @@ class JarvisLocalCoreTest {
         assertTrue(JarvisAnswerPresentationEngine.present(JarvisQuestionType.COMPARISON, evidence).startsWith("Información encontrada para comparar:"))
         assertTrue(JarvisAnswerPresentationEngine.present(JarvisQuestionType.LIST, evidence).startsWith("Elementos encontrados:"))
         assertEquals(evidence, JarvisAnswerPresentationEngine.present(JarvisQuestionType.GENERAL, evidence))
+        assertTrue(JarvisAnswerPresentationEngine.present(JarvisQuestionType.PURPOSE, evidence).startsWith("Información sobre su utilidad:"))
     }
 
     @Test
