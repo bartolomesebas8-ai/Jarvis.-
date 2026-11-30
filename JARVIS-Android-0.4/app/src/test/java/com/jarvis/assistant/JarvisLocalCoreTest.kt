@@ -190,6 +190,40 @@ class JarvisLocalCoreTest {
     }
 
     @Test
+    fun conceptRelationsRequireTheSameTermInDifferentSources() {
+        val evidence = listOf(
+            JarvisEvidenceSynthesizer.Evidence("La fotosintesis transforma energia solar.", "documento: ciencias.txt", 90),
+            JarvisEvidenceSynthesizer.Evidence("La fotosintesis ocurre en las plantas.", "memoria local", 85),
+            JarvisEvidenceSynthesizer.Evidence("Los volcanes expulsan lava.", "documento: geografia.txt", 80)
+        )
+        val shared = JarvisConceptRelationEngine.findSharedConcepts(evidence)
+        assertTrue(shared.any { it.term == "fotosintesis" && it.sources.size == 2 })
+        assertFalse(shared.any { it.term == "volcanes" })
+    }
+
+    @Test
+    fun conceptRelationsDoNotTreatOneSourceAsIndependentConfirmation() {
+        val evidence = listOf(
+            JarvisEvidenceSynthesizer.Evidence("La fotosintesis transforma energia solar.", "documento: ciencias.txt", 90),
+            JarvisEvidenceSynthesizer.Evidence("La fotosintesis ocurre en las plantas.", "documento: ciencias.txt", 85)
+        )
+        assertTrue(JarvisConceptRelationEngine.findSharedConcepts(evidence).isEmpty())
+    }
+
+    @Test
+    fun evidenceSynthesisLabelsSharedWordsWithoutClaimingProof() {
+        val result = JarvisEvidenceSynthesizer.compose(
+            listOf(
+                JarvisEvidenceSynthesizer.Evidence("La fotosintesis transforma energia solar.", "documento: ciencias.txt", 90),
+                JarvisEvidenceSynthesizer.Evidence("La fotosintesis ocurre en las plantas.", "memoria local", 85)
+            )
+        )
+        assertTrue(result!!.contains("Coincidencias textuales entre fuentes"))
+        assertTrue(result.contains("no demuestran por sí solas"))
+        assertTrue(result.contains("fotosintesis"))
+    }
+
+    @Test
     fun evidenceSynthesisRejectsEmptyEvidence() {
         assertNull(JarvisEvidenceSynthesizer.compose(emptyList()))
     }

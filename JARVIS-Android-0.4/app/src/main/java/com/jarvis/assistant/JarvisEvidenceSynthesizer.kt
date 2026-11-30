@@ -49,6 +49,11 @@ object JarvisEvidenceSynthesizer {
                 append(item.text.trim())
                 if (item.source.isNotBlank()) append("\nFuente: ").append(item.source)
             }
+            val shared = JarvisConceptRelationEngine.findSharedConcepts(selected)
+            if (shared.isNotEmpty()) {
+                append("\n\nCoincidencias textuales entre fuentes (palabras compartidas; no demuestran por sí solas que los datos estén relacionados): ")
+                append(shared.joinToString(", ") { it.term })
+            }
         }
     }
 }
