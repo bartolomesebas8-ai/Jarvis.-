@@ -88,8 +88,9 @@ object JarvisCore {
                 .sortedByDescending { it.second }
                 .take(3)
             if (memoryMatches.any()) {
-                return "Encontré recuerdos relacionados en la memoria local:\n\n" +
+                val answer = "Encontré recuerdos relacionados en la memoria local:\n\n" +
                     memoryMatches.joinToString("\n") { "• " + it.first.trim() }
+                return JarvisAnswerPresentationEngine.present(understanding.type, answer)
             }
         }
 
@@ -102,17 +103,19 @@ object JarvisCore {
 
         val learned = runCatching { JarvisLearningEngine.search(context, retrievalQuery, 4) }.getOrDefault(emptyList())
         if (learned.isNotEmpty()) {
-            return "Consulté los conocimientos guardados y encontré información relacionada:\n\n" +
+            val answer = "Consulté los conocimientos guardados y encontré información relacionada:\n\n" +
                 learned.joinToString("\n\n") { match ->
                     "• ${match.record.title}\n${match.excerpt}" +
                         if (match.record.sourceUrl.isNotBlank()) "\nFuente: ${match.record.sourceUrl}" else ""
                 }
+            return JarvisAnswerPresentationEngine.present(understanding.type, answer)
         }
 
         val docs = runCatching { KnowledgeLibrary.search(context, retrievalQuery, 4) }.getOrDefault(emptyList())
         if (docs.isNotEmpty()) {
-            return "Encontré fragmentos relacionados en tu Biblioteca:\n\n" +
+            val answer = "Encontré fragmentos relacionados en tu Biblioteca:\n\n" +
                 docs.joinToString("\n\n") { "• ${it.document.name}\n${it.excerpt}" }
+            return JarvisAnswerPresentationEngine.present(understanding.type, answer)
         }
 
         val continuity = recentConversation.lineSequence().filter { it.isNotBlank() }.toList().takeLast(2).joinToString(" ")
