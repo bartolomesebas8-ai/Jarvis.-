@@ -13,6 +13,13 @@ class JarvisLocalCoreTest {
     }
 
     @Test
+    fun correctsMoreCommonSpanishTyposWithoutChangingUnknownNames() {
+        assertEquals("quiero que me expliques la inteligencia", JarvisLocalLanguageEngine.normalize("kiero que me esplicques la inteligensia"))
+        assertEquals("xq", JarvisLocalLanguageEngine.normalize("xq"))
+        assertEquals("x Æon", JarvisLocalLanguageEngine.normalize("x Æon"))
+    }
+
+    @Test
     fun recognizesGreetingAndIdentity() {
         assertEquals(JarvisIntent.GREETING, JarvisLocalIntentEngine.classify("Holaaa, JARVIS"))
         assertEquals(JarvisIntent.IDENTITY, JarvisLocalIntentEngine.classify("¿Quién eres?"))
@@ -137,6 +144,8 @@ class JarvisLocalCoreTest {
         assertTrue(result.contains("Edad: 15"))
         assertTrue(result.contains("perfil_a.txt"))
         assertTrue(result.contains("perfil_b.txt"))
+        assertTrue(result.contains("\n\n• Edad: 14"))
+        assertTrue(result.contains("\nFuente: documento: perfil_a.txt"))
     }
 
     @Test

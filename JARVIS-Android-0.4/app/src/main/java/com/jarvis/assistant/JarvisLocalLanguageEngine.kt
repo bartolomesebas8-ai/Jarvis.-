@@ -18,7 +18,16 @@ object JarvisLocalLanguageEngine {
         "aser" to "hacer", "aceme" to "hazme", "dimee" to "dime",
         "grasias" to "gracias", "graciaas" to "gracias",
         "nesesito" to "necesito", "necesitoo" to "necesito",
-        "porfavor" to "por favor", "aver" to "a ver"
+        "porfavor" to "por favor", "aver" to "a ver",
+        "kiero" to "quiero", "kiere" to "quiere", "kieren" to "quieren",
+        "esplicame" to "explicame", "esplikame" to "explicame",
+        "informasion" to "informacion", "informasión" to "informacion",
+        "conbersacion" to "conversacion", "conversasión" to "conversacion",
+        "inteligensia" to "inteligencia", "intelijencia" to "inteligencia",
+        "aprendisaje" to "aprendizaje", "aprendisar" to "aprender",
+        "responderme" to "responder", "esplicacion" to "explicacion",
+        "nesesario" to "necesario", "nesesaria" to "necesaria",
+        "busqueda" to "busqueda", "encuentrame" to "encuentra"
     )
     private val aliases = mapOf(
         "asistente" to "jarvis", "ayudante" to "jarvis",

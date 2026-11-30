@@ -31,9 +31,9 @@ object JarvisEvidenceSynthesizer {
             return buildString {
                 append("Encontré datos contradictorios sobre el mismo tema en la información guardada. No elegiré uno sin verificarlo:")
                 conflicts.distinctBy { normalize(it.factValue.orEmpty()) }.forEach { item ->
-                    append("\\n\\n• ")
+                    append("\n\n• ")
                     append(item.factKey).append(": ").append(item.factValue)
-                    if (item.source.isNotBlank()) append("\\nFuente: ").append(item.source)
+                    if (item.source.isNotBlank()) append("\nFuente: ").append(item.source)
                 }
             }
         }
