@@ -164,7 +164,7 @@ object KnowledgeLibrary {
             return hits * 20 + phraseBonus
         }
 
-        data class Candidate(val score: Int, val priority: Int, val answer: String, val source: String)
+        data class Candidate(val score: Int, val priority: Int, val answer: String, val source: String, val factKey: String? = null, val factValue: String? = null)
         val candidates = mutableListOf<Candidate>()
 
         // Structured facts and imported documents.
@@ -177,7 +177,7 @@ object KnowledgeLibrary {
                 val value = split[1].trim()
                 if (key.isBlank() || value.isBlank() || key.length > 100) return@lineLoop
                 val score = scoreAgainst(key)
-                if (score > 0) candidates.add(Candidate(score + 15, 3, formatDocumentFact(document.name, key, value), "documento: ${document.name}"))
+                if (score > 0) candidates.add(Candidate(score + 15, 3, formatDocumentFact(document.name, key, value), "documento: ${document.name}", key, value))
             }
             val docScore = scoreAgainst(document.name)
             if (docScore > 0) {
@@ -231,7 +231,7 @@ object KnowledgeLibrary {
         val minimumScore = if (rawQuestionWords.size <= 1) 20 else 25
         val evidence = candidates
             .filter { it.score >= minimumScore && it.answer.isNotBlank() }
-            .map { JarvisEvidenceSynthesizer.Evidence(it.answer, it.source, it.score + it.priority * 2) }
+            .map { JarvisEvidenceSynthesizer.Evidence(it.answer, it.source, it.score + it.priority * 2, it.factKey, it.factValue) }
         return JarvisEvidenceSynthesizer.compose(evidence)
     }
 

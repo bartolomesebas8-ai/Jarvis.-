@@ -125,6 +125,21 @@ class JarvisLocalCoreTest {
     }
 
     @Test
+    fun evidenceSynthesisReportsConflictingStructuredFacts() {
+        val result = JarvisEvidenceSynthesizer.compose(
+            listOf(
+                JarvisEvidenceSynthesizer.Evidence("Edad: 14 (documento: perfil_a.txt)", "documento: perfil_a.txt", 90, "Edad", "14"),
+                JarvisEvidenceSynthesizer.Evidence("Edad: 15 (documento: perfil_b.txt)", "documento: perfil_b.txt", 88, "Edad", "15")
+            )
+        )
+        assertTrue(result!!.contains("datos contradictorios"))
+        assertTrue(result.contains("Edad: 14"))
+        assertTrue(result.contains("Edad: 15"))
+        assertTrue(result.contains("perfil_a.txt"))
+        assertTrue(result.contains("perfil_b.txt"))
+    }
+
+    @Test
     fun evidenceSynthesisRejectsEmptyEvidence() {
         assertNull(JarvisEvidenceSynthesizer.compose(emptyList()))
     }
