@@ -705,13 +705,18 @@ fun Jarvis() {
                     val webPages = if (webResearchRequested) runCatching {
                         JarvisFreeWebResearchProvider.search(webQuery, 4)
                     }.getOrDefault(emptyList()) else emptyList()
+                    var webSavedCount = 0
+                    val webSaveErrors = mutableListOf<String>()
                     webPages.forEach { page ->
-                        runCatching {
+                        try {
                             JarvisLearningEngine.addKnowledge(
                                 context, page.title, webQuery, page.extractedText,
                                 sourceType = "web", sourceUrl = page.url, sourceTitle = page.title,
                                 confidence = 0.55
                             )
+                            webSavedCount++
+                        } catch (saveError: Exception) {
+                            webSaveErrors.add(page.title + ": " + (saveError.message ?: "error de guardado"))
                         }
                     }
                     val webContext = webPages.joinToString("\n\n") { page ->
@@ -734,7 +739,17 @@ fun Jarvis() {
                             .filter { it.isNotBlank() }
                             .joinToString("\n\n")
                         val rawAnswer = JarvisCore.respond(context, msg, recentContext, webPages, retrievalContext)
-                        val sourceList = if (webPages.isEmpty()) "" else "\\n\\nFuentes consultadas:\\n" + webPages.joinToString("\\n") { "• ${it.title}: ${it.url}" }
+                        val sourceList = buildString {
+                            if (webPages.isNotEmpty()) {
+                                append("\\n\\nFuentes consultadas:\\n")
+                                append(webPages.joinToString("\\n") { "• ${it.title}: ${it.url}" })
+                                append("\\n\\nAprendizaje local: ")
+                                append("guardé ${webSavedCount} de ${webPages.size} resultado(s) para futuras consultas.")
+                                if (webSaveErrors.isNotEmpty()) append(" No se pudieron guardar ${webSaveErrors.size}: ").append(webSaveErrors.joinToString("; ").take(500))
+                            } else if (webResearchRequested) {
+                                append("\\n\\nNo encontré resultados web suficientes para guardar.")
+                            }
+                        }
                         val memoryMatch = Regex("\\[JARVIS_MEMORY:\\s*(.{3,240}?)\\s*\\]", RegexOption.IGNORE_CASE).find(rawAnswer)
                         val answer = rawAnswer.replace(Regex("\\s*\\[JARVIS_MEMORY:\\s*.{3,240}?\\s*\\]", RegexOption.IGNORE_CASE), "").trim()
                         if (memoryMatch != null) {
@@ -797,7 +812,7 @@ fun Jarvis() {
                     Spacer(Modifier.height(12.dp))
                     Text("Preparando tu espacio…", color = Color(0xFF9CB4C7), fontSize = 12.sp)
                     Spacer(Modifier.height(34.dp))
-                    Text("JARVIS  •  3.13.3", color = Color(0xFF60798D), fontSize = 10.sp, letterSpacing = 1.5.sp)
+                    Text("JARVIS  •  3.13.12", color = Color(0xFF60798D), fontSize = 10.sp, letterSpacing = 1.5.sp)
                 }
             }
         } else {
@@ -833,7 +848,7 @@ fun Jarvis() {
                                     Text("MEMORIA LOCAL ACTIVA", color = Color(0xFFB8C9D8), fontSize = 9.sp, letterSpacing = 0.7.sp)
                                 }
                                 Spacer(Modifier.height(4.dp))
-                                Text("VERSIÓN 3.13.3", color = Color(0xFF7895AA), fontSize = 9.sp, letterSpacing = 1.1.sp)
+                                Text("VERSIÓN 3.13.12", color = Color(0xFF7895AA), fontSize = 9.sp, letterSpacing = 1.1.sp)
                             }
                             if (showSettings) {
                                 TextButton(onClick = { showSettings = false }) { Text("‹ Chat", color = cyan, fontSize = 12.sp) }
@@ -1221,7 +1236,7 @@ Text("Fechas admitidas: dd/MM/yyyy o yyyy-MM-dd, con hora HH:mm opcional.", colo
                         Button(onClick = { sendMessage() }, enabled = input.isNotBlank()) { Text("Enviar") }
                     }
                     Spacer(Modifier.height(8.dp))
-                    Text("JARVIS 3.3 · Modo local", color = Color.Gray, fontSize = 11.sp)
+                    Text("JARVIS 3.13.12 · Modo local", color = Color.Gray, fontSize = 11.sp)
                 }
             }
         }

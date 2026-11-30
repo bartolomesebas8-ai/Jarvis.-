@@ -13,7 +13,33 @@ import java.util.Locale
  * any external model. Free-form generation is a later milestone.
  */
 object JarvisCore {
-    const val VERSION = "0.2"
+    const val VERSION = "0.3"
+
+    /**
+     * Normaliza escritura informal frecuente antes de detectar intenciones y buscar
+     * recuerdos. No reescribe el mensaje visible ni inventa palabras cuando hay duda.
+     */
+    private fun normalizeForIntent(input: String): String {
+        val noAccents = java.text.Normalizer.normalize(input.lowercase(Locale.ROOT), java.text.Normalizer.Form.NFD)
+            .replace(Regex("\\p{Mn}+"), "")
+        val cleaned = noAccents
+            .replace(Regex("[¿?¡!,.;:]"), " ")
+            .replace(Regex("\\s+"), " ")
+            .trim()
+        val informal = mapOf(
+            "kmo" to "como", "komo" to "como", "q" to "que", "ke" to "que",
+            "k" to "que", "ola" to "hola", "holaa" to "hola",
+            "yamo" to "llamo", "yama" to "llama", "yam(o|a)" to "llam\\$1",
+            "nonbre" to "nombre", "nobre" to "nombre", "nmbre" to "nombre",
+            "dimee" to "dime", " xq " to " porque "
+        )
+        var result = " $cleaned "
+        informal.forEach { (wrong, right) ->
+            val pattern = if (wrong.contains("(")) wrong else Regex.escape(wrong)
+            result = result.replace(Regex("(?<![\\p{L}])$pattern(?![\\p{L}])"), right)
+        }
+        return result.trim().replace(Regex("\\s+"), " ")
+    }
 
     fun respond(
         context: Context,
@@ -25,10 +51,7 @@ object JarvisCore {
         val query = message.trim()
         if (query.isBlank()) return "Te escucho. Escribe qué necesitas y lo revisamos."
 
-        val normalized = query.lowercase(Locale.ROOT)
-            .replace(Regex("[¿?¡!,.;:]"), " ")
-            .replace(Regex("\\s+"), " ")
-            .trim()
+        val normalized = normalizeForIntent(query)
 
         if (Regex("^(hola|holaa+|buenos dias|buenas tardes|buenas noches|hey|que tal)( jarvis)?$").matches(normalized)) {
             return "Hola. Soy JARVIS. Mi núcleo local de reglas y búsqueda está activo. La conversación generativa todavía no está conectada. ¿Qué hacemos?"
@@ -49,7 +72,11 @@ object JarvisCore {
             return "De nada. Seguiré organizando y recuperando la información que guardemos en JARVIS."
         }
 
-        val profileAnswer = runCatching { KnowledgeLibrary.answerQuestion(context, query) }.getOrNull()
+        val profileAnswer = runCatching {
+            KnowledgeLibrary.answerQuestion(context, query)
+                .takeIf { !it.isNullOrBlank() }
+                ?: KnowledgeLibrary.answerQuestion(context, normalized)
+        }.getOrNull()
         if (!profileAnswer.isNullOrBlank()) {
             return "Encontré esto en la información guardada en JARVIS: $profileAnswer"
         }
