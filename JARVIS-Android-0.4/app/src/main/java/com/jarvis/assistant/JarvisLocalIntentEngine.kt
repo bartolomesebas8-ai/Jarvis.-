@@ -22,7 +22,7 @@ object JarvisLocalIntentEngine {
         if (JarvisLocalReasoningEngine.looksLikeCalculation(text)) return JarvisIntent.CALCULATION
         if (listOf("recuerdas", "recuerdame", "que sabes de mi", "que te dije", "en mi memoria", "lo que guarde").any { text.contains(it) }) return JarvisIntent.MEMORY_QUERY
         if (listOf("busca en internet", "busca en la web", "investiga en internet", "noticias de", "informacion actual").any { text.contains(it) }) return JarvisIntent.WEB_RESEARCH
-        if (listOf("y eso", "explica eso", "explicame eso", "dime mas", "cuentame mas", "continua", "sigue").any { text == it || text.startsWith("$it ") }) return JarvisIntent.FOLLOW_UP
+        if (JarvisConversationContext.isFollowUp(message)) return JarvisIntent.FOLLOW_UP
         return JarvisIntent.GENERAL
     }
 }

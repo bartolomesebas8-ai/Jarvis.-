@@ -1,6 +1,7 @@
 package com.jarvis.assistant
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -47,8 +48,22 @@ class JarvisLocalCoreTest {
     fun expandsShortFollowUpUsingPreviousUserMessage() {
         val history = "TÚ: ¿Qué es la fotosíntesis?\nJARVIS: Es un proceso de las plantas."
         assertEquals(
-            "¿Qué es la fotosíntesis?. Seguimiento: Dime más",
+            "¿Qué es la fotosíntesis. Seguimiento: Dime más",
             JarvisConversationContext.expandFollowUp("Dime más", history)
         )
+    }
+
+    @Test
+    fun recognizesRequestsForSimplerExplanationsAndExamples() {
+        assertTrue(JarvisConversationContext.isFollowUp("No entendí, explícalo más sencillo"))
+        assertTrue(JarvisConversationContext.isFollowUp("Dame un ejemplo"))
+        assertTrue(JarvisConversationContext.isFollowUp("¿Puedes repetir eso?"))
+        assertFalse(JarvisConversationContext.isFollowUp("¿Qué es la fotosíntesis?"))
+        assertEquals(JarvisIntent.FOLLOW_UP, JarvisLocalIntentEngine.classify("Dame un ejemplo"))
+    }
+
+    @Test
+    fun leavesFollowUpUnchangedWhenThereIsNoConversationHistory() {
+        assertEquals("Dame un ejemplo", JarvisConversationContext.expandFollowUp("Dame un ejemplo", ""))
     }
 }
