@@ -89,6 +89,9 @@ object KnowledgeLibrary {
     internal fun scoreDocument(query: String, documentName: String, body: String): Int =
         JarvisLocalSearchEngine.score(query, documentName, body)
 
+    internal fun formatDocumentFact(documentName: String, key: String, value: String): String =
+        "$key: $value (documento: $documentName)"
+
     fun search(context: Context, query: String, limit: Int = 20): List<KnowledgeMatch> {
         val terms = JarvisLocalSearchEngine.terms(query)
         if (terms.isEmpty()) return emptyList()
@@ -174,7 +177,7 @@ object KnowledgeLibrary {
                 val value = split[1].trim()
                 if (key.isBlank() || value.isBlank() || key.length > 100) return@lineLoop
                 val score = scoreAgainst(key)
-                if (score > 0) candidates.add(Candidate(score + 15, 3, value))
+                if (score > 0) candidates.add(Candidate(score + 15, 3, formatDocumentFact(document.name, key, value)))
             }
             val docScore = scoreAgainst(document.name)
             if (docScore > 0) {

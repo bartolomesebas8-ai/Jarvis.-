@@ -107,4 +107,12 @@ class JarvisLocalCoreTest {
         assertTrue(titleScore > bodyScore)
     }
 
+    @Test
+    fun documentFactsKeepTheirOriginalFileAsSource() {
+        assertEquals(
+            "Nombre: Ana (documento: datos_personales.txt)",
+            KnowledgeLibrary.formatDocumentFact("datos_personales.txt", "Nombre", "Ana")
+        )
+    }
+
 }
