@@ -20,7 +20,7 @@ object JarvisLocalLanguageEngine {
         "nesesito" to "necesito", "necesitoo" to "necesito",
         "porfavor" to "por favor", "aver" to "a ver",
         "kiero" to "quiero", "kiere" to "quiere", "kieren" to "quieren",
-        "esplicame" to "explicame", "esplikame" to "explicame",
+        "esplicame" to "explicame", "esplikame" to "explicame", "esplicques" to "expliques",
         "informasion" to "informacion", "informasión" to "informacion",
         "conbersacion" to "conversacion", "conversasión" to "conversacion",
         "inteligensia" to "inteligencia", "intelijencia" to "inteligencia",
